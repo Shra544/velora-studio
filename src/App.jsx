@@ -6,25 +6,31 @@ import BeautySalon from './templates/BeautySalon'
 function App() {
   const [showSalon, setShowSalon] = useState(false)
 
-  const email = 'hello@velorastudio.com'
+  // VELORA Studio WhatsApp number
+  const whatsappNumber = '918904002016'
 
+  // Open WhatsApp with a pre-filled enquiry message
+  const openWhatsApp = (message) => {
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  // Pricing enquiry messages
   const buyTemplate = (plan) => {
-    const subject = encodeURIComponent(`MAISON BEAUTÉ - ${plan}`)
-    const body = encodeURIComponent(
-      `Hello VELORA Studio,
+    const message = `Hello VELORA Studio!
 
-I am interested in purchasing the MAISON BEAUTÉ website.
+I am interested in your MAISON BEAUTÉ website.
 
 Selected Plan: ${plan}
 
 Please share the next steps.
 
 Thank you!`
-    )
 
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`
+    openWhatsApp(message)
   }
 
+  // Back to VELORA homepage
   if (showSalon) {
     return (
       <>
@@ -277,6 +283,7 @@ Thank you!`
 
         <div className="pricing-grid">
 
+          {/* STARTER */}
           <div className="price-card">
             <p className="price-label">01 / TEMPLATE</p>
             <h3>Starter</h3>
@@ -300,6 +307,7 @@ Thank you!`
             </button>
           </div>
 
+          {/* ESSENTIAL */}
           <div className="price-card featured-price">
             <span className="popular-label">POPULAR CHOICE</span>
             <p className="price-label">02 / TEMPLATE + SETUP</p>
@@ -324,6 +332,7 @@ Thank you!`
             </button>
           </div>
 
+          {/* SIGNATURE */}
           <div className="price-card">
             <p className="price-label">03 / CUSTOM WEBSITE</p>
             <h3>Signature</h3>
@@ -382,12 +391,16 @@ Thank you!`
           <span>remarkable.</span>
         </h2>
 
-        <a
-          href={`mailto:${email}?subject=${encodeURIComponent('Website enquiry - VELORA Studio')}`}
+        <button
           className="primary-btn"
+          onClick={() =>
+            openWhatsApp(
+              'Hello VELORA Studio! I would like to discuss a website project. Please share more details.'
+            )
+          }
         >
           Start a Conversation ↗
-        </a>
+        </button>
       </section>
 
       {/* FOOTER */}
