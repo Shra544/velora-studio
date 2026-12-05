@@ -1,0 +1,765 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+:root {
+  --salon-cream: #f8f5ef;
+  --salon-beige: #eee8dd;
+  --salon-dark: #211d19;
+  --salon-gold: #aa9169;
+  --salon-muted: #81766a;
+  --salon-border: #ded3c2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 30px;
+}
+
+.salon {
+  width: 100%;
+  overflow: hidden;
+  background: var(--salon-cream);
+  color: var(--salon-dark);
+  font-family: 'DM Sans', sans-serif;
+  animation: salonFade 0.8s ease both;
+}
+
+.salon a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.salon button,
+.salon input,
+.salon select,
+.salon textarea {
+  font: inherit;
+}
+
+@keyframes salonFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* NAVIGATION */
+
+.salon-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 24px 7%;
+  border-bottom: 1px solid var(--salon-border);
+  background: var(--salon-cream);
+}
+
+.salon-logo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font: 23px 'Playfair Display', serif;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+
+.salon-logo span {
+  font: 9px 'DM Sans', sans-serif;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+.salon-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.salon-nav-links a {
+  font-size: 12px;
+  transition: color 0.3s ease;
+}
+
+.salon-nav-links a:hover {
+  color: var(--salon-gold);
+}
+
+.booking-btn {
+  padding: 14px 22px;
+  background: var(--salon-dark);
+  color: white !important;
+  font-size: 11px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  transition: background 0.3s ease;
+}
+
+.booking-btn:hover {
+  background: var(--salon-gold);
+}
+
+/* HERO */
+
+.salon-hero {
+  min-height: 650px;
+  padding: 100px 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  background-size: cover;
+  background-position: center;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 4px;
+  line-height: 1.8;
+}
+
+.salon-hero h1 {
+  margin: 20px 0;
+  font: 76px/1.16 'Playfair Display', serif;
+}
+
+.salon-hero h1 i,
+.booking-heading h2 i {
+  color: #c7ad86;
+}
+
+.hero-description {
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.salon-cta {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 17px 28px;
+  background: var(--salon-gold);
+  color: white !important;
+  font-size: 10px;
+  letter-spacing: 2px;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.salon-cta:hover {
+  background: var(--salon-dark);
+  transform: translateY(-3px);
+}
+
+/* INTRO STRIP */
+
+.salon-intro {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  padding: 24px 15px;
+  background: var(--salon-dark);
+  color: var(--salon-cream);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.intro-dot {
+  color: var(--salon-gold);
+}
+
+/* COMMON SECTION HEADINGS */
+
+.section-heading {
+  max-width: 650px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.section-heading .eyebrow {
+  color: var(--salon-gold);
+}
+
+.section-heading h2 {
+  margin: 16px 0;
+  font: 46px/1.25 'Playfair Display', serif;
+}
+
+.section-heading > p:last-child {
+  color: var(--salon-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* SERVICES */
+
+.salon-services {
+  padding: 100px 10%;
+  background: var(--salon-beige);
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.service-card {
+  min-width: 0;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--salon-border);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-7px);
+}
+
+.service-image {
+  overflow: hidden;
+  margin-bottom: 23px;
+}
+
+.service-image img {
+  display: block;
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.service-card:hover .service-image img {
+  transform: scale(1.05);
+}
+
+.service-number {
+  color: var(--salon-gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.service-card h3 {
+  margin: 14px 0;
+  font: 26px 'Playfair Display', serif;
+}
+
+.service-description {
+  min-height: 45px;
+  color: var(--salon-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.service-price {
+  margin: 18px 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 15px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--salon-gold);
+  color: var(--salon-dark);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  transition: color 0.3s ease;
+}
+
+.text-link:hover {
+  color: var(--salon-gold);
+}
+
+/* GALLERY */
+
+.salon-gallery {
+  padding: 100px 10%;
+  background: var(--salon-cream);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.gallery-image {
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-image img {
+  display: block;
+  width: 100%;
+  height: 370px;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.gallery-image:hover img {
+  transform: scale(1.06);
+}
+
+.gallery-image span {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  padding: 8px 12px;
+  background: var(--salon-cream);
+  color: var(--salon-dark);
+  font-size: 10px;
+}
+
+/* ABOUT */
+
+.salon-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 75px;
+  padding: 110px 10%;
+  background: var(--salon-beige);
+}
+
+.about-image {
+  overflow: hidden;
+}
+
+.about-image img {
+  display: block;
+  width: 100%;
+  height: 500px;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.about-image:hover img {
+  transform: scale(1.04);
+}
+
+.about-content .eyebrow {
+  color: var(--salon-gold);
+}
+
+.about-content h2 {
+  margin: 20px 0;
+  font: 48px/1.2 'Playfair Display', serif;
+}
+
+.about-content > p:not(.eyebrow) {
+  color: var(--salon-muted);
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* TESTIMONIALS */
+
+.salon-testimonials {
+  padding: 100px 10%;
+  background: var(--salon-cream);
+}
+
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.testimonial-card {
+  padding: 40px 28px;
+  border: 1px solid var(--salon-border);
+  background: white;
+  text-align: center;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 12px 30px rgba(33, 29, 25, 0.08);
+}
+
+.stars {
+  margin-bottom: 25px;
+  color: var(--salon-gold);
+  font-size: 18px;
+  letter-spacing: 5px;
+}
+
+.review-quote {
+  min-height: 105px;
+  color: #554b40;
+  font: italic 17px/1.8 'Playfair Display', serif;
+}
+
+.testimonial-card h3 {
+  margin: 25px 0 8px;
+  font: 20px 'Playfair Display', serif;
+}
+
+.testimonial-card span {
+  color: var(--salon-gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.demo-note {
+  margin-top: 25px;
+  color: var(--salon-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* BOOKING */
+
+.salon-booking {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 70px;
+  padding: 100px 12%;
+  background: var(--salon-dark);
+  color: var(--salon-cream);
+}
+
+.booking-heading .eyebrow {
+  color: var(--salon-gold);
+}
+
+.booking-heading h2 {
+  margin: 22px 0;
+  font: 48px/1.25 'Playfair Display', serif;
+}
+
+.booking-heading > p:last-child {
+  max-width: 420px;
+  color: #c7bba9;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking-form label {
+  margin-top: 10px;
+  color: #e8dfd1;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.booking-form input,
+.booking-form select,
+.booking-form textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #65594c;
+  border-radius: 0;
+  outline: none;
+  background: #2c2722;
+  color: white;
+  font-size: 13px;
+}
+
+.booking-form input:focus,
+.booking-form select:focus,
+.booking-form textarea:focus {
+  border-color: var(--salon-gold);
+}
+
+.booking-form input::placeholder,
+.booking-form textarea::placeholder {
+  color: #b5a898;
+}
+
+.booking-form textarea {
+  resize: vertical;
+}
+
+.booking-submit {
+  margin-top: 15px;
+  padding: 17px 20px;
+  border: none;
+  background: var(--salon-gold);
+  color: white;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 2px;
+  transition: background 0.3s ease;
+}
+
+.booking-submit:hover {
+  background: #8e7653;
+}
+
+/* CONTACT */
+
+.salon-contact {
+  padding: 100px 10%;
+  background: var(--salon-beige);
+  text-align: center;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  margin: 55px 0 40px;
+}
+
+.contact-card {
+  padding: 35px 20px;
+  border: 1px solid var(--salon-border);
+  background: var(--salon-cream);
+}
+
+.contact-card span {
+  color: var(--salon-gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.contact-card h3 {
+  margin: 18px 0;
+  font: 24px 'Playfair Display', serif;
+}
+
+.contact-card p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.contact-card small {
+  color: var(--salon-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.contact-whatsapp {
+  display: inline-block;
+  padding: 17px 28px;
+  background: var(--salon-dark);
+  color: white !important;
+  font-size: 10px;
+  letter-spacing: 2px;
+  transition: background 0.3s ease;
+}
+
+.contact-whatsapp:hover {
+  background: var(--salon-gold);
+}
+
+/* FOOTER */
+
+.salon-footer {
+  padding: 70px 20px 30px;
+  background: var(--salon-dark);
+  color: var(--salon-cream);
+  text-align: center;
+}
+
+.salon-footer h2 {
+  margin: 0 0 15px;
+  font: 32px 'Playfair Display', serif;
+  letter-spacing: 5px;
+}
+
+.salon-footer > p {
+  color: #c7bba9;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin: 35px 0;
+}
+
+.footer-links a {
+  color: #e8dfd1;
+  font-size: 11px;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: var(--salon-gold);
+}
+
+.salon-footer .footer-credit {
+  margin-top: 40px;
+  padding-top: 25px;
+  border-top: 1px solid #51483e;
+  font-size: 10px;
+}
+
+.salon-footer .velora-credit {
+  color: var(--salon-gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .salon-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .salon-nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .salon-booking {
+    gap: 35px;
+    padding-left: 8%;
+    padding-right: 8%;
+  }
+
+  .salon-about {
+    gap: 35px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .salon-nav {
+    flex-direction: column;
+    padding: 22px 15px;
+    gap: 20px;
+  }
+
+  .salon-logo {
+    font-size: 21px;
+  }
+
+  .salon-nav-links {
+    order: initial;
+    gap: 15px;
+  }
+
+  .salon-nav-links a {
+    font-size: 11px;
+  }
+
+  .salon-hero {
+    min-height: 540px;
+    padding: 75px 22px;
+  }
+
+  .salon-hero h1 {
+    font-size: 46px;
+  }
+
+  .hero-description {
+    font-size: 12px;
+  }
+
+  .salon-intro {
+    gap: 12px;
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  .salon-services,
+  .salon-gallery,
+  .salon-testimonials,
+  .salon-contact {
+    padding: 70px 7%;
+  }
+
+  .section-heading {
+    margin-bottom: 38px;
+  }
+
+  .section-heading h2 {
+    font-size: 35px;
+  }
+
+  .service-grid,
+  .gallery-grid,
+  .testimonial-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .service-image img {
+    height: 280px;
+  }
+
+  .gallery-image img {
+    height: 310px;
+  }
+
+  .salon-about {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 70px 7%;
+  }
+
+  .about-image img {
+    height: 350px;
+  }
+
+  .about-content h2 {
+    font-size: 39px;
+  }
+
+  .review-quote {
+    min-height: auto;
+  }
+
+  .salon-booking {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 75px 7%;
+  }
+
+  .booking-heading h2 {
+    font-size: 39px;
+  }
+
+  .salon-footer h2 {
+    font-size: 26px;
+  }
+
+  .footer-links {
+    gap: 18px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+.salon a:focus-visible,
+.salon button:focus-visible,
+.salon input:focus-visible,
+.salon select:focus-visible,
+.salon textarea:focus-visible {
+  outline: 2px solid var(--salon-gold);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salon,
+  .salon * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
