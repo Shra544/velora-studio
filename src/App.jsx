@@ -6,16 +6,13 @@ import BeautySalon from './templates/BeautySalon'
 function App() {
   const [showSalon, setShowSalon] = useState(false)
 
-  // VELORA Studio WhatsApp number
   const whatsappNumber = '918904002016'
 
-  // Open WhatsApp with a pre-filled enquiry message
   const openWhatsApp = (message) => {
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
-  // Pricing enquiry messages
   const buyTemplate = (plan) => {
     const message = `Hello VELORA Studio!
 
@@ -30,7 +27,6 @@ Thank you!`
     openWhatsApp(message)
   }
 
-  // Back to VELORA homepage
   if (showSalon) {
     return (
       <>
@@ -59,6 +55,7 @@ Thank you!`
           <a href="#home">Home</a>
           <a href="#services">Services</a>
           <a href="#templates">Templates</a>
+          <a href="#portfolio">Portfolio</a>
           <a href="#about">About</a>
         </div>
 
@@ -87,7 +84,7 @@ Thank you!`
           </p>
 
           <div className="hero-buttons">
-            <a href="#templates" className="primary-btn">
+            <a href="#portfolio" className="primary-btn">
               Explore Our Work ↗
             </a>
             <a href="#about" className="secondary-btn">
@@ -171,7 +168,6 @@ Thank you!`
 
         <div className="template-grid">
 
-          {/* BEAUTY TEMPLATE */}
           <div className="template-card">
             <div className="template-preview salon">
               <span>BEAUTY / 001</span>
@@ -195,7 +191,6 @@ Thank you!`
             </button>
           </div>
 
-          {/* FASHION TEMPLATE */}
           <div className="template-card">
             <div className="template-preview fashion">
               <span>FASHION / 002</span>
@@ -217,6 +212,82 @@ Thank you!`
             >
               Coming Soon
             </button>
+          </div>
+
+        </div>
+      </section>
+
+      {/* PORTFOLIO */}
+      <section className="portfolio-section section" id="portfolio">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">SELECTED WORK / 001</p>
+            <h2>Our first <span>creation.</span></h2>
+          </div>
+
+          <p>
+            A closer look at what<br />
+            thoughtful design can do.
+          </p>
+        </div>
+
+        <div className="portfolio-card">
+
+          <div className="portfolio-visual">
+            <div className="portfolio-browser">
+              <div className="browser-top">
+                <span></span>
+                <span></span>
+                <span></span>
+                <p>MAISON BEAUTÉ</p>
+              </div>
+
+              <div className="portfolio-screen">
+                <p>THE ART OF BEAUTY</p>
+                <h3>Maison<br /><i>Beauté.</i></h3>
+                <div className="portfolio-line"></div>
+                <small>BEAUTY • ELEGANCE • YOU</small>
+              </div>
+            </div>
+          </div>
+
+          <div className="portfolio-content">
+            <p className="eyebrow">BEAUTY & WELLNESS / WEBSITE DESIGN</p>
+
+            <h3>MAISON BEAUTÉ</h3>
+
+            <p>
+              A luxury-inspired website concept designed
+              for modern beauty salons and studios.
+              Created with an elegant layout, warm colours
+              and a smooth mobile-friendly experience.
+            </p>
+
+            <div className="portfolio-tags">
+              <span>UI DESIGN</span>
+              <span>REACT</span>
+              <span>RESPONSIVE</span>
+            </div>
+
+            <div className="portfolio-actions">
+              <button
+                className="primary-btn"
+                onClick={() => setShowSalon(true)}
+              >
+                View Live Project ↗
+              </button>
+
+              <button
+                className="secondary-btn portfolio-enquiry"
+                onClick={() =>
+                  openWhatsApp(
+                    'Hello VELORA Studio! I saw the MAISON BEAUTÉ portfolio project. I would like a similar website for my business.'
+                  )
+                }
+              >
+                Enquire About a Similar Website ↗
+              </button>
+            </div>
           </div>
 
         </div>
@@ -283,7 +354,6 @@ Thank you!`
 
         <div className="pricing-grid">
 
-          {/* STARTER */}
           <div className="price-card">
             <p className="price-label">01 / TEMPLATE</p>
             <h3>Starter</h3>
@@ -307,7 +377,6 @@ Thank you!`
             </button>
           </div>
 
-          {/* ESSENTIAL */}
           <div className="price-card featured-price">
             <span className="popular-label">POPULAR CHOICE</span>
             <p className="price-label">02 / TEMPLATE + SETUP</p>
@@ -332,7 +401,6 @@ Thank you!`
             </button>
           </div>
 
-          {/* SIGNATURE */}
           <div className="price-card">
             <p className="price-label">03 / CUSTOM WEBSITE</p>
             <h3>Signature</h3>
