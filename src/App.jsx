@@ -6,6 +6,16 @@ import BeautySalon from './templates/BeautySalon'
 function App() {
   const [showSalon, setShowSalon] = useState(false)
 
+  const [form, setForm] = useState({
+    name: '',
+    business: '',
+    businessType: '',
+    websiteType: '',
+    budget: '',
+    features: [],
+    message: ''
+  })
+
   const whatsappNumber = '918904002016'
 
   const openWhatsApp = (message) => {
@@ -25,6 +35,75 @@ Please share the next steps.
 Thank you!`
 
     openWhatsApp(message)
+  }
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value
+    }))
+  }
+
+  const handleFeatureChange = (feature) => {
+    setForm((previous) => ({
+      ...previous,
+      features: previous.features.includes(feature)
+        ? previous.features.filter((item) => item !== feature)
+        : [...previous.features, feature]
+    }))
+  }
+
+  const submitEnquiry = (e) => {
+    e.preventDefault()
+
+    const message = `Hello VELORA Studio! I would like to enquire about a website project.
+
+CLIENT DETAILS
+Name: ${form.name}
+Business Name: ${form.business}
+Business Type: ${form.businessType}
+
+PROJECT DETAILS
+Website Type: ${form.websiteType}
+Budget: ${form.budget}
+Required Features: ${form.features.length ? form.features.join(', ') : 'Not specified'}
+
+Additional Message:
+${form.message || 'No additional message'}
+
+Please contact me with the next steps.
+
+Thank you!`
+
+    openWhatsApp(message)
+  }
+
+  const inputStyle = {
+    width: '100%',
+    padding: '15px',
+    border: '1px solid #ded5c9',
+    background: '#fffdf9',
+    color: '#211e1a',
+    fontFamily: 'inherit',
+    fontSize: '14px',
+    outline: 'none',
+    borderRadius: '2px',
+    boxSizing: 'border-box'
+  }
+
+  const labelStyle = {
+    display: 'block',
+    marginBottom: '9px',
+    fontSize: '12px',
+    letterSpacing: '1px',
+    fontWeight: '600',
+    color: '#62594e'
+  }
+
+  const fieldStyle = {
+    marginBottom: '22px'
   }
 
   if (showSalon) {
@@ -277,16 +356,12 @@ Thank you!`
                 View Live Project ↗
               </button>
 
-              <button
+              <a
                 className="secondary-btn portfolio-enquiry"
-                onClick={() =>
-                  openWhatsApp(
-                    'Hello VELORA Studio! I saw the MAISON BEAUTÉ portfolio project. I would like a similar website for my business.'
-                  )
-                }
+                href="#contact"
               >
                 Enquire About a Similar Website ↗
-              </button>
+              </a>
             </div>
           </div>
 
@@ -450,25 +525,229 @@ Thank you!`
         </p>
       </section>
 
-      {/* CONTACT */}
-      <section className="contact section" id="contact">
-        <p className="eyebrow">HAVE A PROJECT IN MIND?</p>
+      {/* CLIENT ENQUIRY FORM */}
+      <section
+        className="section"
+        id="contact"
+        style={{
+          background: '#f1ebe2',
+          padding: '90px 7%',
+          color: '#211e1a'
+        }}
+      >
+        <div style={{
+          maxWidth: '850px',
+          margin: '0 auto'
+        }}>
+          <div style={{
+            textAlign: 'center',
+            marginBottom: '45px'
+          }}>
+            <p className="eyebrow">HAVE A PROJECT IN MIND?</p>
 
-        <h2>
-          Let's create something<br />
-          <span>remarkable.</span>
-        </h2>
+            <h2 style={{
+              fontFamily: 'Georgia, serif',
+              fontSize: 'clamp(36px, 5vw, 58px)',
+              fontWeight: '400',
+              lineHeight: '1.2',
+              margin: '15px 0'
+            }}>
+              Let's create something<br />
+              <span style={{ fontStyle: 'italic', color: '#aa9169' }}>
+                remarkable.
+              </span>
+            </h2>
 
-        <button
-          className="primary-btn"
-          onClick={() =>
-            openWhatsApp(
-              'Hello VELORA Studio! I would like to discuss a website project. Please share more details.'
-            )
-          }
-        >
-          Start a Conversation ↗
-        </button>
+            <p style={{
+              color: '#766d62',
+              fontSize: '14px',
+              lineHeight: '1.8'
+            }}>
+              Tell us a little about your business and your vision.
+              We'll get back to you with the next steps.
+            </p>
+          </div>
+
+          <form
+            onSubmit={submitEnquiry}
+            style={{
+              background: '#faf7f1',
+              padding: 'clamp(22px, 5vw, 45px)',
+              border: '1px solid #e5dbce',
+              boxSizing: 'border-box'
+            }}
+          >
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '22px'
+            }}>
+              <div style={fieldStyle}>
+                <label style={labelStyle}>YOUR NAME *</label>
+                <input
+                  style={inputStyle}
+                  type="text"
+                  name="name"
+                  placeholder="Enter your name"
+                  value={form.name}
+                  onChange={handleFormChange}
+                  required
+                />
+              </div>
+
+              <div style={fieldStyle}>
+                <label style={labelStyle}>BUSINESS NAME *</label>
+                <input
+                  style={inputStyle}
+                  type="text"
+                  name="business"
+                  placeholder="Your business name"
+                  value={form.business}
+                  onChange={handleFormChange}
+                  required
+                />
+              </div>
+
+              <div style={fieldStyle}>
+                <label style={labelStyle}>BUSINESS TYPE *</label>
+                <select
+                  style={inputStyle}
+                  name="businessType"
+                  value={form.businessType}
+                  onChange={handleFormChange}
+                  required
+                >
+                  <option value="">Select business type</option>
+                  <option>Beauty Salon / Spa</option>
+                  <option>Fashion / Clothing</option>
+                  <option>Restaurant / Cafe</option>
+                  <option>Photography</option>
+                  <option>Personal Brand</option>
+                  <option>Education</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div style={fieldStyle}>
+                <label style={labelStyle}>WEBSITE TYPE *</label>
+                <select
+                  style={inputStyle}
+                  name="websiteType"
+                  value={form.websiteType}
+                  onChange={handleFormChange}
+                  required
+                >
+                  <option value="">What do you need?</option>
+                  <option>Ready-made Template</option>
+                  <option>Custom Business Website</option>
+                  <option>Portfolio Website</option>
+                  <option>Online Store / E-commerce</option>
+                  <option>Landing Page</option>
+                  <option>Not Sure Yet</option>
+                </select>
+              </div>
+
+              <div style={fieldStyle}>
+                <label style={labelStyle}>YOUR BUDGET *</label>
+                <select
+                  style={inputStyle}
+                  name="budget"
+                  value={form.budget}
+                  onChange={handleFormChange}
+                  required
+                >
+                  <option value="">Select your budget</option>
+                  <option>Under ₹1,000</option>
+                  <option>₹1,000 – ₹3,000</option>
+                  <option>₹3,000 – ₹5,000</option>
+                  <option>₹5,000 – ₹10,000</option>
+                  <option>Above ₹10,000</option>
+                  <option>Need guidance</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={fieldStyle}>
+              <label style={labelStyle}>FEATURES YOU NEED</label>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: '13px'
+              }}>
+                {[
+                  'WhatsApp Contact',
+                  'Booking Form',
+                  'Image Gallery',
+                  'Product Catalogue',
+                  'Online Payments',
+                  'Mobile-Friendly Design',
+                  'Contact Form',
+                  'Social Media Links'
+                ].map((feature) => (
+                  <label
+                    key={feature}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '9px',
+                      fontSize: '13px',
+                      color: '#62594e',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={form.features.includes(feature)}
+                      onChange={() => handleFeatureChange(feature)}
+                    />
+                    {feature}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div style={fieldStyle}>
+              <label style={labelStyle}>TELL US ABOUT YOUR PROJECT</label>
+              <textarea
+                style={{
+                  ...inputStyle,
+                  minHeight: '120px',
+                  resize: 'vertical'
+                }}
+                name="message"
+                placeholder="Describe your idea, preferred design, pages or anything else..."
+                value={form.message}
+                onChange={handleFormChange}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="primary-btn"
+              style={{
+                width: '100%',
+                padding: '17px',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '13px'
+              }}
+            >
+              Submit Enquiry via WhatsApp ↗
+            </button>
+
+            <p style={{
+              textAlign: 'center',
+              fontSize: '11px',
+              color: '#8b8175',
+              marginTop: '17px',
+              lineHeight: '1.7'
+            }}>
+              Your enquiry will open in WhatsApp.
+              Please press Send there to share it with VELORA Studio.
+            </p>
+          </form>
+        </div>
       </section>
 
       {/* FOOTER */}
