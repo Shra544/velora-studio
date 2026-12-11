@@ -1,10 +1,17 @@
-
+import Admin from './Admin'
+import { supabase } from './supabase'
 import { useState } from 'react'
 import './App.css'
 import BeautySalon from './templates/BeautySalon'
 
 function App() {
+    if (window.location.pathname === '/admin') {
+    return <Admin />
+  }
   const [showSalon, setShowSalon] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submissionMessage, setSubmissionMessage] = useState('')
+  const [whatsappLink, setWhatsappLink] = useState('')
 
   const [form, setForm] = useState({
     name: '',
@@ -44,6 +51,9 @@ Thank you!`
       ...previous,
       [name]: value
     }))
+
+    setSubmissionMessage('')
+    setWhatsappLink('')
   }
 
   const handleFeatureChange = (feature) => {
@@ -53,31 +63,88 @@ Thank you!`
         ? previous.features.filter((item) => item !== feature)
         : [...previous.features, feature]
     }))
+
+    setSubmissionMessage('')
+    setWhatsappLink('')
   }
 
-  const submitEnquiry = (e) => {
+  const submitEnquiry = async (e) => {
     e.preventDefault()
 
-    const message = `Hello VELORA Studio! I would like to enquire about a website project.
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
+    setSubmissionMessage('')
+    setWhatsappLink('')
+
+    const enquiry = {
+      name: form.name.trim(),
+      business: form.business.trim(),
+      business_type: form.businessType,
+      website_type: form.websiteType,
+      budget: form.budget,
+      features: form.features.join(', '),
+      message: form.message.trim()
+    }
+
+    try {
+      const { error } = await supabase
+        .from('client_enquiries')
+        .insert([enquiry])
+
+      if (error) {
+        console.error('Supabase enquiry save failed:', error)
+        setSubmissionMessage(
+          'We could not save your enquiry. Please try again or contact us on WhatsApp.'
+        )
+        return
+      }
+
+      const whatsappMessage = `Hello VELORA Studio! I would like to enquire about a website project.
 
 CLIENT DETAILS
-Name: ${form.name}
-Business Name: ${form.business}
-Business Type: ${form.businessType}
+Name: ${enquiry.name}
+Business Name: ${enquiry.business}
+Business Type: ${enquiry.business_type}
 
 PROJECT DETAILS
-Website Type: ${form.websiteType}
-Budget: ${form.budget}
-Required Features: ${form.features.length ? form.features.join(', ') : 'Not specified'}
+Website Type: ${enquiry.website_type}
+Budget: ${enquiry.budget}
+Required Features: ${enquiry.features || 'Not specified'}
 
 Additional Message:
-${form.message || 'No additional message'}
+${enquiry.message || 'No additional message'}
 
 Please contact me with the next steps.
 
 Thank you!`
 
-    openWhatsApp(message)
+      const link = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
+
+      setWhatsappLink(link)
+
+      setSubmissionMessage(
+        'Your enquiry has been saved successfully! Continue to WhatsApp to send the details to VELORA Studio.'
+      )
+
+      setForm({
+        name: '',
+        business: '',
+        businessType: '',
+        websiteType: '',
+        budget: '',
+        features: [],
+        message: ''
+      })
+    } catch (error) {
+      console.error('Unexpected enquiry submission error:', error)
+
+      setSubmissionMessage(
+        'Something went wrong while saving your enquiry. Please try again.'
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const inputStyle = {
@@ -115,6 +182,7 @@ Thank you!`
         >
           ← Back to VELORA Studio
         </button>
+
         <BeautySalon />
       </>
     )
@@ -166,6 +234,7 @@ Thank you!`
             <a href="#portfolio" className="primary-btn">
               Explore Our Work ↗
             </a>
+
             <a href="#about" className="secondary-btn">
               Discover VELORA
             </a>
@@ -246,7 +315,6 @@ Thank you!`
         </div>
 
         <div className="template-grid">
-
           <div className="template-card">
             <div className="template-preview salon">
               <span>BEAUTY / 001</span>
@@ -259,6 +327,7 @@ Thank you!`
                 <h3>Beauty Studio</h3>
                 <p>Elegant salon website</p>
               </div>
+
               <span>01 ↗</span>
             </div>
 
@@ -282,6 +351,7 @@ Thank you!`
                 <h3>Fashion Boutique</h3>
                 <p>Minimal fashion website</p>
               </div>
+
               <span>02 ↗</span>
             </div>
 
@@ -292,7 +362,6 @@ Thank you!`
               Coming Soon
             </button>
           </div>
-
         </div>
       </section>
 
@@ -311,7 +380,6 @@ Thank you!`
         </div>
 
         <div className="portfolio-card">
-
           <div className="portfolio-visual">
             <div className="portfolio-browser">
               <div className="browser-top">
@@ -364,7 +432,6 @@ Thank you!`
               </a>
             </div>
           </div>
-
         </div>
       </section>
 
@@ -373,6 +440,7 @@ Thank you!`
         <div className="product-heading">
           <p className="eyebrow">FEATURED TEMPLATE / 001</p>
           <h2>Meet <span>Maison Beauté.</span></h2>
+
           <p>
             A refined website design created for beauty salons,
             makeup artists and modern beauty studios.
@@ -387,6 +455,7 @@ Thank you!`
               <div></div>
               <small>BEAUTY • ELEGANCE • YOU</small>
             </div>
+
             <p>THE MAISON BEAUTÉ WEBSITE TEMPLATE</p>
           </div>
 
@@ -428,7 +497,6 @@ Thank you!`
         </div>
 
         <div className="pricing-grid">
-
           <div className="price-card">
             <p className="price-label">01 / TEMPLATE</p>
             <h3>Starter</h3>
@@ -498,7 +566,6 @@ Thank you!`
               Discuss Your Project ↗
             </button>
           </div>
-
         </div>
 
         <p className="pricing-note">
@@ -709,6 +776,7 @@ Thank you!`
 
             <div style={fieldStyle}>
               <label style={labelStyle}>TELL US ABOUT YOUR PROJECT</label>
+
               <textarea
                 style={{
                   ...inputStyle,
@@ -725,16 +793,53 @@ Thank you!`
             <button
               type="submit"
               className="primary-btn"
+              disabled={isSubmitting}
               style={{
                 width: '100%',
                 padding: '17px',
                 border: 'none',
-                cursor: 'pointer',
+                cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                opacity: isSubmitting ? 0.7 : 1,
                 fontSize: '13px'
               }}
             >
-              Submit Enquiry via WhatsApp ↗
+              {isSubmitting ? 'Saving Enquiry...' : 'Submit Enquiry ↗'}
             </button>
+
+            {submissionMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  marginTop: '18px',
+                  padding: '14px',
+                  border: '1px solid #ded5c9',
+                  background: '#fffdf9',
+                  color: whatsappLink ? '#42634b' : '#9a493d',
+                  textAlign: 'center',
+                  fontSize: '13px',
+                  lineHeight: '1.7'
+                }}
+              >
+                <p style={{ margin: 0 }}>{submissionMessage}</p>
+
+                {whatsappLink && (
+                  <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="primary-btn"
+                    style={{
+                      display: 'inline-block',
+                      marginTop: '12px',
+                      textDecoration: 'none'
+                    }}
+                  >
+                    Continue to WhatsApp ↗
+                  </a>
+                )}
+              </div>
+            )}
 
             <p style={{
               textAlign: 'center',
@@ -743,8 +848,8 @@ Thank you!`
               marginTop: '17px',
               lineHeight: '1.7'
             }}>
-              Your enquiry will open in WhatsApp.
-              Please press Send there to share it with VELORA Studio.
+              Your enquiry is saved securely in our system first.
+              You can then continue to WhatsApp to send us the details.
             </p>
           </form>
         </div>

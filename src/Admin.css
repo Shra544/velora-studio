@@ -1,0 +1,121 @@
+
+.admin-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f8f5ef;
+  color: #211e1a;
+  font-family: Arial, sans-serif;
+}
+
+.admin-login {
+  width: min(100%, 410px);
+  padding: 40px;
+  background: white;
+  border: 1px solid #e5dbce;
+}
+
+.admin-eyebrow {
+  color: #aa9169;
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.admin-login h1,
+.admin-header h1 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+}
+
+.admin-login h1 { font-size: 38px; }
+.admin-login label { display: block; margin-top: 20px; font-size: 13px; }
+
+.admin-login input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  border: 1px solid #ded5c9;
+  box-sizing: border-box;
+}
+
+.admin-login button,
+.admin-header button,
+.admin-list-heading button {
+  padding: 13px 20px;
+  background: #211e1a;
+  color: white;
+  border: 0;
+  cursor: pointer;
+}
+
+.admin-login button { width: 100%; margin-top: 25px; }
+
+.admin-error { color: #a13f35; }
+
+.admin-dashboard {
+  min-height: 100vh;
+  padding: 45px 6%;
+  background: #f8f5ef;
+  color: #211e1a;
+  font-family: Arial, sans-serif;
+}
+
+.admin-header,
+.admin-list-heading,
+.enquiry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-header h1 { font-size: 42px; }
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin: 35px 0;
+}
+
+.admin-stats article,
+.enquiry-card {
+  padding: 22px;
+  background: white;
+  border: 1px solid #e5dbce;
+}
+
+.admin-stats span,
+.admin-stats strong { display: block; }
+
+.admin-stats span { color: #766d62; font-size: 13px; }
+.admin-stats strong { margin-top: 12px; font-size: 30px; }
+
+.admin-list-heading { margin-bottom: 20px; }
+.enquiry-card { margin-bottom: 15px; }
+.enquiry-card h3 { margin-bottom: 5px; }
+.enquiry-card p { color: #766d62; line-height: 1.6; }
+
+.enquiry-top select {
+  padding: 10px;
+  border: 1px solid #ded5c9;
+  background: #fffdf9;
+}
+
+.enquiry-details {
+  border-top: 1px solid #eee6dc;
+  margin-top: 18px;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .admin-stats { grid-template-columns: repeat(2, 1fr); }
+  .admin-header { align-items: flex-start; }
+  .admin-dashboard { padding: 25px 5%; }
+  .admin-header h1 { font-size: 30px; }
+  .enquiry-top { align-items: flex-start; flex-direction: column; }
+  .admin-login { padding: 25px; }
+}
