@@ -1,9 +1,11 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import './Admin.css'
 
 const ADMIN_ID = import.meta.env.VITE_ADMIN_USER_ID
+
+const STATUSES = ['New', 'Contacted', 'In Progress', 'Completed']
 
 export default function Admin() {
   const [session, setSession] = useState(null)
@@ -11,38 +13,77 @@ export default function Admin() {
   const [password, setPassword] = useState('')
   const [enquiries, setEnquiries] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadingEnquiries, setLoadingEnquiries] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('All')
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
+    let mounted = true
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return
+      if (error) setError(error.message)
+      setSession(data?.session ?? null)
       setLoading(false)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => setSession(session)
+      (_event, nextSession) => {
+        setSession(nextSession)
+        setError('')
+        setNotice('')
+      }
     )
 
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      mounted = false
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
+  const isAdmin = session?.user?.id === ADMIN_ID
+
+  async function loadEnquiries() {
+    setLoadingEnquiries(true)
+    setError('')
+    setNotice('')
+
+    const { data, error } = await supabase
+      .from('client_enquiries')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      setError(error.message)
+    } else {
+      setEnquiries(data || [])
+    }
+
+    setLoadingEnquiries(false)
+  }
+
   useEffect(() => {
-    if (session?.user?.id === ADMIN_ID) {
+    if (isAdmin) {
       loadEnquiries()
-    } else if (session) {
-      setError('This account is not authorised as the VELORA admin.')
+    } else {
       setEnquiries([])
     }
-  }, [session])
+  }, [isAdmin])
 
-  async function login(e) {
-    e.preventDefault()
+  async function login(event) {
+    event.preventDefault()
     setError('')
+    setSubmitting(true)
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password
     })
+
+    setSubmitting(false)
 
     if (error) {
       setError(error.message)
@@ -51,24 +92,21 @@ export default function Admin() {
 
     if (data.user.id !== ADMIN_ID) {
       await supabase.auth.signOut()
-      setError('You are not authorised to access this dashboard.')
+      setError('This account is not authorised as the VELORA admin.')
     }
   }
 
-  async function loadEnquiries() {
-    setLoading(true)
-    const { data, error } = await supabase
-      .from('client_enquiries')
-      .select('*')
-      .order('created_at', { ascending: false })
-
-    if (error) setError(error.message)
-    else setEnquiries(data || [])
-
-    setLoading(false)
+  async function logout() {
+    await supabase.auth.signOut()
+    setEnquiries([])
+    setSearch('')
+    setFilter('All')
   }
 
   async function updateStatus(id, status) {
+    setError('')
+    setNotice('')
+
     const { error } = await supabase
       .from('client_enquiries')
       .update({ status })
@@ -79,15 +117,89 @@ export default function Admin() {
       return
     }
 
-    loadEnquiries()
+    setEnquiries(current =>
+      current.map(item =>
+        item.id === id ? { ...item, status } : item
+      )
+    )
+
+    setNotice('Enquiry status updated successfully.')
   }
 
-  async function logout() {
-    await supabase.auth.signOut()
-    setEnquiries([])
+  const filteredEnquiries = useMemo(() => {
+    const term = search.trim().toLowerCase()
+
+    return enquiries.filter(item => {
+      const matchesStatus =
+        filter === 'All' || (item.status || 'New') === filter
+
+      const searchableText = [
+        item.name,
+        item.business,
+        item.business_type,
+        item.website_type,
+        item.budget,
+        item.features,
+        item.message
+      ].join(' ').toLowerCase()
+
+      return matchesStatus && searchableText.includes(term)
+    })
+  }, [enquiries, search, filter])
+
+  function exportCSV() {
+    const headers = [
+      'Name',
+      'Business',
+      'Business Type',
+      'Website Type',
+      'Budget',
+      'Features',
+      'Message',
+      'Status',
+      'Date'
+    ]
+
+    const escapeCSV = value =>
+      `"${String(value ?? '').replace(/"/g, '""')}"`
+
+    const rows = filteredEnquiries.map(item => [
+      item.name,
+      item.business,
+      item.business_type,
+      item.website_type,
+      item.budget,
+      Array.isArray(item.features)
+        ? item.features.join(', ')
+        : item.features,
+      item.message,
+      item.status || 'New',
+      item.created_at
+        ? new Date(item.created_at).toLocaleString()
+        : ''
+    ])
+
+    const csv = [headers, ...rows]
+      .map(row => row.map(escapeCSV).join(','))
+      .join('\r\n')
+
+    const blob = new Blob(['\uFEFF' + csv], {
+      type: 'text/csv;charset=utf-8;'
+    })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'velora-client-enquiries.csv'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
   }
 
-  if (loading && !session) return <main className="admin-page">Loading...</main>
+  if (loading) {
+    return <main className="admin-page">Loading VELORA Admin...</main>
+  }
 
   if (!session) {
     return (
@@ -95,98 +207,207 @@ export default function Admin() {
         <form className="admin-login" onSubmit={login}>
           <p className="admin-eyebrow">VELORA STUDIO</p>
           <h1>Welcome <i>back.</i></h1>
-          <p>Private administrator access</p>
+          <p className="admin-subtitle">Private administrator access</p>
 
-          <label>Email address</label>
+          <label htmlFor="admin-email">Email address</label>
           <input
+            id="admin-email"
             type="email"
+            autoComplete="username"
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={event => setEmail(event.target.value)}
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="admin-password">Password</label>
           <input
+            id="admin-password"
             type="password"
+            autoComplete="current-password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={event => setPassword(event.target.value)}
             required
           />
 
-          <button type="submit">Sign In ↗</button>
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Sign In ↗'}
+          </button>
+
           {error && <p className="admin-error">{error}</p>}
         </form>
       </main>
     )
   }
 
-  if (session.user.id !== ADMIN_ID) {
+  if (!isAdmin) {
     return (
       <main className="admin-page">
-        <p className="admin-error">
-          {error || 'This account is not authorised.'}
-        </p>
-        <button onClick={logout}>Logout</button>
+        <section className="admin-login">
+          <p className="admin-eyebrow">VELORA STUDIO</p>
+          <h1>Access <i>restricted.</i></h1>
+          <p className="admin-error">
+            {error || 'This account is not authorised.'}
+          </p>
+          <button onClick={logout}>Sign Out</button>
+        </section>
       </main>
     )
   }
 
-  const newCount = enquiries.filter(e => (e.status || 'New') === 'New').length
-  const activeCount = enquiries.filter(e => e.status === 'In Progress').length
-  const completedCount = enquiries.filter(e => e.status === 'Completed').length
+  const count = status =>
+    enquiries.filter(item => (item.status || 'New') === status).length
 
   return (
     <main className="admin-dashboard">
       <header className="admin-header">
         <div>
-          <p className="admin-eyebrow">VELORA STUDIO</p>
+          <p className="admin-eyebrow">VELORA STUDIO / PRIVATE</p>
           <h1>Client <i>Dashboard.</i></h1>
+          <p className="admin-subtitle">
+            Manage your website project enquiries.
+          </p>
         </div>
-        <button onClick={logout}>Logout ↗</button>
+        <button className="admin-dark-button" onClick={logout}>
+          Logout ↗
+        </button>
       </header>
 
+      {error && <p className="admin-error admin-alert">{error}</p>}
+      {notice && <p className="admin-notice">{notice}</p>}
+
       <section className="admin-stats">
-        <article><span>Total Enquiries</span><strong>{enquiries.length}</strong></article>
-        <article><span>New</span><strong>{newCount}</strong></article>
-        <article><span>In Progress</span><strong>{activeCount}</strong></article>
-        <article><span>Completed</span><strong>{completedCount}</strong></article>
+        <article>
+          <span>Total Enquiries</span>
+          <strong>{enquiries.length}</strong>
+        </article>
+        <article>
+          <span>New</span>
+          <strong>{count('New')}</strong>
+        </article>
+        <article>
+          <span>Contacted</span>
+          <strong>{count('Contacted')}</strong>
+        </article>
+        <article>
+          <span>In Progress</span>
+          <strong>{count('In Progress')}</strong>
+        </article>
+        <article>
+          <span>Completed</span>
+          <strong>{count('Completed')}</strong>
+        </article>
       </section>
 
       <section className="admin-list">
         <div className="admin-list-heading">
-          <h2>Client Enquiries</h2>
-          <button onClick={loadEnquiries}>Refresh ↻</button>
+          <div>
+            <p className="admin-eyebrow">INBOX</p>
+            <h2>Client Enquiries</h2>
+          </div>
+
+          <div className="admin-actions">
+            <button
+              className="admin-light-button"
+              onClick={loadEnquiries}
+              disabled={loadingEnquiries}
+            >
+              {loadingEnquiries ? 'Refreshing...' : 'Refresh ↻'}
+            </button>
+
+            <button
+              className="admin-dark-button"
+              onClick={exportCSV}
+              disabled={filteredEnquiries.length === 0}
+            >
+              Export CSV ↓
+            </button>
+          </div>
         </div>
 
-        {error && <p className="admin-error">{error}</p>}
-        {loading && <p>Loading enquiries...</p>}
-        {!loading && enquiries.length === 0 && <p>No enquiries yet.</p>}
+        <div className="admin-filters">
+          <input
+            type="search"
+            placeholder="Search name, business, budget..."
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            aria-label="Search enquiries"
+          />
 
-        {enquiries.map(item => (
+          <select
+            value={filter}
+            onChange={event => setFilter(event.target.value)}
+            aria-label="Filter enquiries by status"
+          >
+            <option value="All">All statuses</option>
+            {STATUSES.map(status => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+
+        <p className="admin-result-count">
+          Showing {filteredEnquiries.length} of {enquiries.length} enquiries
+        </p>
+
+        {loadingEnquiries && (
+          <p className="admin-empty">Loading enquiries...</p>
+        )}
+
+        {!loadingEnquiries && enquiries.length === 0 && (
+          <p className="admin-empty">No enquiries yet.</p>
+        )}
+
+        {!loadingEnquiries &&
+          enquiries.length > 0 &&
+          filteredEnquiries.length === 0 && (
+            <p className="admin-empty">
+              No enquiries match your search or filter.
+            </p>
+          )}
+
+        {!loadingEnquiries && filteredEnquiries.map(item => (
           <article className="enquiry-card" key={item.id}>
             <div className="enquiry-top">
               <div>
-                <h3>{item.name}</h3>
-                <p>{item.business} · {item.business_type}</p>
+                <h3>{item.name || 'Unnamed client'}</h3>
+                <p>
+                  {item.business || 'Business not provided'}
+                  {' · '}
+                  {item.business_type || 'Type not provided'}
+                </p>
               </div>
 
-              <select
-                value={item.status || 'New'}
-                onChange={e => updateStatus(item.id, e.target.value)}
-              >
-                <option>New</option>
-                <option>Contacted</option>
-                <option>In Progress</option>
-                <option>Completed</option>
-              </select>
+              <label className="status-control">
+                <span>Status</span>
+                <select
+                  value={item.status || 'New'}
+                  onChange={event =>
+                    updateStatus(item.id, event.target.value)
+                  }
+                >
+                  {STATUSES.map(status => (
+                    <option key={status} value={status}>{status}</option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="enquiry-details">
-              <p><b>Website:</b> {item.website_type}</p>
-              <p><b>Budget:</b> {item.budget}</p>
-              <p><b>Features:</b> {Array.isArray(item.features) ? item.features.join(', ') : item.features}</p>
+              <p><b>Website:</b> {item.website_type || 'Not specified'}</p>
+              <p><b>Budget:</b> {item.budget || 'Not specified'}</p>
+              <p>
+                <b>Features:</b>{' '}
+                {Array.isArray(item.features)
+                  ? item.features.join(', ')
+                  : item.features || 'Not specified'}
+              </p>
               <p><b>Message:</b> {item.message || 'No message'}</p>
-              <p><b>Date:</b> {new Date(item.created_at).toLocaleString()}</p>
+              <p>
+                <b>Date:</b>{' '}
+                {item.created_at
+                  ? new Date(item.created_at).toLocaleString()
+                  : 'Unavailable'}
+              </p>
             </div>
           </article>
         ))}
