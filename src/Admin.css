@@ -259,3 +259,43 @@
 
   .admin-login { padding: 25px; }
 }
+
+.admin-whatsapp-button {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 16px;
+  background: #245b42;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-whatsapp-button:hover {
+  background: #183e2d;
+}
+
+.payment-control {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #e8e2d9;
+}
+
+.payment-control label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 220px;
+}
+
+.payment-control select {
+  padding: 10px;
+  border: 1px solid #d8cfc2;
+  border-radius: 5px;
+  background: white;
+}
+
+.payment-stats {
+  margin-top: 15px;
+}

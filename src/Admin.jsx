@@ -6,6 +6,7 @@ import './Admin.css'
 const ADMIN_ID = import.meta.env.VITE_ADMIN_USER_ID
 
 const STATUSES = ['New', 'Contacted', 'In Progress', 'Completed']
+const PAYMENT_STATUSES = ['Pending', 'Partial', 'Paid']
 
 export default function Admin() {
   const [session, setSession] = useState(null)
@@ -103,13 +104,13 @@ export default function Admin() {
     setFilter('All')
   }
 
-  async function updateStatus(id, status) {
+  async function updateField(id, field, value) {
     setError('')
     setNotice('')
 
     const { error } = await supabase
       .from('client_enquiries')
-      .update({ status })
+      .update({ [field]: value })
       .eq('id', id)
 
     if (error) {
@@ -119,11 +120,15 @@ export default function Admin() {
 
     setEnquiries(current =>
       current.map(item =>
-        item.id === id ? { ...item, status } : item
+        item.id === id ? { ...item, [field]: value } : item
       )
     )
 
-    setNotice('Enquiry status updated successfully.')
+    setNotice(
+      field === 'status'
+        ? 'Enquiry status updated successfully.'
+        : 'Payment status updated successfully.'
+    )
   }
 
   const filteredEnquiries = useMemo(() => {
@@ -135,12 +140,14 @@ export default function Admin() {
 
       const searchableText = [
         item.name,
+        item.phone,
         item.business,
         item.business_type,
         item.website_type,
         item.budget,
         item.features,
-        item.message
+        item.message,
+        item.payment_status
       ].join(' ').toLowerCase()
 
       return matchesStatus && searchableText.includes(term)
@@ -150,6 +157,7 @@ export default function Admin() {
   function exportCSV() {
     const headers = [
       'Name',
+      'Phone',
       'Business',
       'Business Type',
       'Website Type',
@@ -157,6 +165,7 @@ export default function Admin() {
       'Features',
       'Message',
       'Status',
+      'Payment Status',
       'Date'
     ]
 
@@ -165,6 +174,7 @@ export default function Admin() {
 
     const rows = filteredEnquiries.map(item => [
       item.name,
+      item.phone,
       item.business,
       item.business_type,
       item.website_type,
@@ -174,6 +184,7 @@ export default function Admin() {
         : item.features,
       item.message,
       item.status || 'New',
+      item.payment_status || 'Pending',
       item.created_at
         ? new Date(item.created_at).toLocaleString()
         : ''
@@ -195,6 +206,19 @@ export default function Admin() {
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
+  }
+
+  function getWhatsAppLink(phone, name) {
+    const digits = String(phone || '').replace(/\D/g, '')
+
+    if (!digits) return ''
+
+    const number =
+      digits.length === 10 ? `91${digits}` : digits
+
+    const message = `Hello ${name || 'there'}, this is VELORA Studio. We received your website enquiry. Let's discuss your project!`
+
+    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
   }
 
   if (loading) {
@@ -257,6 +281,11 @@ export default function Admin() {
   const count = status =>
     enquiries.filter(item => (item.status || 'New') === status).length
 
+  const paymentCount = status =>
+    enquiries.filter(
+      item => (item.payment_status || 'Pending') === status
+    ).length
+
   return (
     <main className="admin-dashboard">
       <header className="admin-header">
@@ -267,6 +296,7 @@ export default function Admin() {
             Manage your website project enquiries.
           </p>
         </div>
+
         <button className="admin-dark-button" onClick={logout}>
           Logout ↗
         </button>
@@ -295,6 +325,21 @@ export default function Admin() {
         <article>
           <span>Completed</span>
           <strong>{count('Completed')}</strong>
+        </article>
+      </section>
+
+      <section className="admin-stats payment-stats">
+        <article>
+          <span>Payment Pending</span>
+          <strong>{paymentCount('Pending')}</strong>
+        </article>
+        <article>
+          <span>Partially Paid</span>
+          <strong>{paymentCount('Partial')}</strong>
+        </article>
+        <article>
+          <span>Fully Paid</span>
+          <strong>{paymentCount('Paid')}</strong>
         </article>
       </section>
 
@@ -327,7 +372,7 @@ export default function Admin() {
         <div className="admin-filters">
           <input
             type="search"
-            placeholder="Search name, business, budget..."
+            placeholder="Search name, phone, business, budget..."
             value={search}
             onChange={event => setSearch(event.target.value)}
             aria-label="Search enquiries"
@@ -365,52 +410,101 @@ export default function Admin() {
             </p>
           )}
 
-        {!loadingEnquiries && filteredEnquiries.map(item => (
-          <article className="enquiry-card" key={item.id}>
-            <div className="enquiry-top">
-              <div>
-                <h3>{item.name || 'Unnamed client'}</h3>
+        {!loadingEnquiries && filteredEnquiries.map(item => {
+          const whatsappLink = getWhatsAppLink(item.phone, item.name)
+
+          return (
+            <article className="enquiry-card" key={item.id}>
+              <div className="enquiry-top">
+                <div>
+                  <h3>{item.name || 'Unnamed client'}</h3>
+                  <p>
+                    {item.business || 'Business not provided'}
+                    {' · '}
+                    {item.business_type || 'Type not provided'}
+                  </p>
+                </div>
+
+                <label className="status-control">
+                  <span>Status</span>
+                  <select
+                    value={item.status || 'New'}
+                    onChange={event =>
+                      updateField(item.id, 'status', event.target.value)
+                    }
+                  >
+                    {STATUSES.map(status => (
+                      <option key={status} value={status}>{status}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="enquiry-details">
                 <p>
-                  {item.business || 'Business not provided'}
-                  {' · '}
-                  {item.business_type || 'Type not provided'}
+                  <b>Phone:</b> {item.phone || 'Not provided'}
+                </p>
+
+                <p>
+                  <b>Website:</b> {item.website_type || 'Not specified'}
+                </p>
+
+                <p>
+                  <b>Budget:</b> {item.budget || 'Not specified'}
+                </p>
+
+                <p>
+                  <b>Features:</b>{' '}
+                  {Array.isArray(item.features)
+                    ? item.features.join(', ')
+                    : item.features || 'Not specified'}
+                </p>
+
+                <p><b>Message:</b> {item.message || 'No message'}</p>
+
+                <p>
+                  <b>Date:</b>{' '}
+                  {item.created_at
+                    ? new Date(item.created_at).toLocaleString()
+                    : 'Unavailable'}
                 </p>
               </div>
 
-              <label className="status-control">
-                <span>Status</span>
-                <select
-                  value={item.status || 'New'}
-                  onChange={event =>
-                    updateStatus(item.id, event.target.value)
-                  }
+              {whatsappLink && (
+                <a
+                  className="admin-whatsapp-button"
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  {STATUSES.map(status => (
-                    <option key={status} value={status}>{status}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+                  Message on WhatsApp ↗
+                </a>
+              )}
 
-            <div className="enquiry-details">
-              <p><b>Website:</b> {item.website_type || 'Not specified'}</p>
-              <p><b>Budget:</b> {item.budget || 'Not specified'}</p>
-              <p>
-                <b>Features:</b>{' '}
-                {Array.isArray(item.features)
-                  ? item.features.join(', ')
-                  : item.features || 'Not specified'}
-              </p>
-              <p><b>Message:</b> {item.message || 'No message'}</p>
-              <p>
-                <b>Date:</b>{' '}
-                {item.created_at
-                  ? new Date(item.created_at).toLocaleString()
-                  : 'Unavailable'}
-              </p>
-            </div>
-          </article>
-        ))}
+              <div className="payment-control">
+                <label>
+                  <span>Payment Status</span>
+                  <select
+                    value={item.payment_status || 'Pending'}
+                    onChange={event =>
+                      updateField(
+                        item.id,
+                        'payment_status',
+                        event.target.value
+                      )
+                    }
+                  >
+                    {PAYMENT_STATUSES.map(status => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </article>
+          )
+        })}
       </section>
     </main>
   )

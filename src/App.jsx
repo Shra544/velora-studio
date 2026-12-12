@@ -15,6 +15,7 @@ function App() {
 
   const [form, setForm] = useState({
     name: '',
+    phone: '',
     business: '',
     businessType: '',
     websiteType: '',
@@ -79,6 +80,7 @@ Thank you!`
 
     const enquiry = {
       name: form.name.trim(),
+      phone: form.phone.trim(),
       business: form.business.trim(),
       business_type: form.businessType,
       website_type: form.websiteType,
@@ -104,6 +106,7 @@ Thank you!`
 
 CLIENT DETAILS
 Name: ${enquiry.name}
+WhatsApp Number: ${enquiry.phone}
 Business Name: ${enquiry.business}
 Business Type: ${enquiry.business_type}
 
@@ -129,6 +132,7 @@ Thank you!`
 
       setForm({
         name: '',
+        phone: '',
         business: '',
         businessType: '',
         websiteType: '',
@@ -659,6 +663,21 @@ Thank you!`
                   value={form.name}
                   onChange={handleFormChange}
                   required
+                />
+              </div>
+
+              <div style={fieldStyle}>
+                <label style={labelStyle}>YOUR WHATSAPP NUMBER *</label>
+                <input
+                  style={inputStyle}
+                  type="tel"
+                  name="phone"
+                  placeholder="Enter WhatsApp number with country code"
+                  value={form.phone}
+                  onChange={handleFormChange}
+                  required
+                  pattern="[+0-9\\s()-]{8,20}"
+                  title="Enter a valid phone number"
                 />
               </div>
 
